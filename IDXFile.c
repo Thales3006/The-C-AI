@@ -1,8 +1,8 @@
+#include "IDXFile.h"
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
-
-#include "IDXFile.h"
 
 static inline uint32_t invert_endianness(uint32_t number) {
     return ((0x000000FFu & number) << 24) |
