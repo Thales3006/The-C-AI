@@ -1,6 +1,7 @@
 #include "Vector.h"
 
 #include <errno.h>
+#include <stdint.h>
 #include <string.h>
 #include <stdlib.h>
 
@@ -17,7 +18,9 @@ int Vector_construct(Vector *self, const void* data, size_t length, size_t capac
     if (!self->data) {
         return ENOMEM;
     }
-    memcpy(self->data, data, length * element_size);
+    if(data) {
+        memcpy(self->data, data, length * element_size);
+    }
 
     return 0;
 }
@@ -26,7 +29,7 @@ void Vector_destruct(Vector *self) {
     free(self->data);
 }
 
-void *Vector_get_index(Vector *self, size_t index) {
+void *Vector_get(Vector *self, size_t index) {
     if (index >= self->length) {
       return NULL;
     }
@@ -34,3 +37,28 @@ void *Vector_get_index(Vector *self, size_t index) {
     return &((uint8_t*)self->data)[index * self->element_size];
 }
 
+int Vector_set(Vector *self, size_t index, void* data) {
+    if (index >= self->length) {
+      return EINVAL;
+    }
+
+    void *dest = &((uint8_t*)self->data)[index * self->element_size];
+    memcpy(dest, data, self->element_size);
+
+    return 0;
+}
+
+int Vector_push(Vector *self, void* data) {
+    if(self->length == self->capacity) {
+        void *data = realloc(self->data, self->capacity * 2);
+        if (!data) {
+            return ENOMEM;
+        }
+        self->data = data;
+        self->capacity *= 2;
+    }
+    self->length++;
+    Vector_set(self, self->length - 1, data);
+    
+    return 0;
+}
