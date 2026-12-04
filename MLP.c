@@ -1,0 +1,114 @@
+#include "MLP.h"
+
+#include <stddef.h>
+#include <stdarg.h>
+#include <stdlib.h>
+#include <stdio.h>
+
+#include "Image.h"
+#include "Vector.h"
+
+int MLP_construct(MLP *self, size_t input_size, size_t n_layers_size, size_t layers_size[]) {
+    int error = Vector_construct(&self->layers, NULL, 0, n_layers_size, sizeof(Layer));
+    if (error) {
+      return error;
+    }
+
+    for(size_t i = 0; i < n_layers_size; i++) {
+        Layer layer;
+        Layer_construct(&layer, input_size, layers_size[i]);
+        input_size = layers_size[i];
+
+        int error = Vector_push(&self->layers, &layer);
+        if (error) {
+            return error;
+        }
+
+    }
+
+    return 0;
+}
+
+void MLP_destruct(MLP *self) {
+    for(size_t i = 0; i < self->layers.length; i++) {
+        Layer *layer = (Layer*)Vector_get(&self->layers, i);
+        Layer_destruct(layer);
+    }
+  
+}
+
+void MLP_train(Vector images, Vector labels) {
+  
+}
+
+Real MLP_classify(const Image *const image) {
+    return 0;
+}
+
+size_t MLP_get_max_length(MLP *self) {
+    size_t max_length = 0;
+    for(size_t i = 0; i < self->layers.length; i++) {
+        Layer* layer = (Layer*)Vector_get(&self->layers, i);
+        if(max_length < layer->output_size) {
+            max_length = layer->output_size;
+        }
+    }
+    return max_length;
+}
+
+void MLP_print(MLP *self) {
+    printf("MPL: =================\n");
+    for(size_t i = 0; i < self->layers.length; i++) {
+        printf("Layer %d:\n", (int)i + 1);
+        Layer_print((Layer*)Vector_get(&self->layers, i));
+        printf("\n");
+    }
+}
+
+int Layer_construct(Layer *self, size_t input_size, size_t output_size) {
+    self->input_size = input_size;
+    self->output_size = output_size;
+
+    int error = 0;
+    error = Vector_construct(&self->bias, NULL, output_size, output_size, sizeof(Real));
+    if (error) {
+      return error;
+    }
+    error = Vector_construct(&self->weights, NULL, input_size * output_size, input_size * output_size, sizeof(Real));
+    if (error) {
+      return error;
+    }
+
+    // Populate layer
+    for(size_t i = 0; i < self->output_size; i++) {
+        Real random = (Real)rand() / RAND_MAX * 100; 
+        Vector_set(&self->bias, i, &random);
+
+        for(size_t j = 0; j < self->input_size; j++) {
+            random = (Real)rand() / RAND_MAX * 100;
+            Vector_set(&self->weights, i * self->input_size + j, &random);
+        }
+    }
+    
+    return 0;  
+}
+
+void Layer_destruct(Layer *self) {
+    Vector_destruct(&self->bias);  
+    Vector_destruct(&self->weights);  
+}
+
+void Layer_print(Layer *self) {
+    printf("Bias:\n");
+    for(size_t i = 0; i < self->output_size; i++) {
+        printf("%4.3f ", *(Real*)Vector_get(&self->bias, i));
+    }
+
+    printf("\nWeights:\n");
+    for(size_t i = 0; i < self->output_size; i++) {
+        for(size_t j = 0; j < self->input_size; j++) {
+            printf("%4.3f ", *(Real*)Vector_get(&self->weights, i * self->input_size + j));
+        }
+        printf("\n");
+    }
+}

@@ -5,6 +5,7 @@
 #include "IDXFile.h"
 #include "Vector.h"
 #include "Image.h"
+#include "MLP.h"
 
 int main() {
     Vector train_images;
@@ -23,11 +24,21 @@ int main() {
 
     const int32_t index = 245;
 
-    Image *image = (Image*)Vector_get_index(&train_images, index);
+    Image *image = (Image*)Vector_get(&train_images, index);
     Image_print(image);
 
-    uint8_t label = *(uint8_t*)Vector_get_index(&train_labels, index);
+    uint8_t label = *(uint8_t*)Vector_get(&train_labels, index);
     printf("Label: %d\n", label);
+
+
+    {
+        MLP mlp;
+        MLP_construct(&mlp, IMAGE_SIZE * IMAGE_SIZE, 3, (size_t[]){3,4,2});
+
+        MLP_print(&mlp);
+        
+        MLP_destruct(&mlp);
+    }
 
     Vector_destruct(&train_images);
     Vector_destruct(&train_labels);
