@@ -1,5 +1,7 @@
 #include <stdint.h>
 
+#include <stdio.h>
+
 #include "IDXFile.h"
 #include "Vector.h"
 #include "Image.h"
@@ -19,8 +21,13 @@ int main() {
         IDXFile_close(file);
     }
 
-    Image *image = (Image*)Vector_get_index(&train_images, 4);
+    const int32_t index = 245;
+
+    Image *image = (Image*)Vector_get_index(&train_images, index);
     Image_print(image);
+
+    uint8_t label = *(uint8_t*)Vector_get_index(&train_labels, index);
+    printf("Label: %d\n", label);
 
     Vector_destruct(&train_images);
     Vector_destruct(&train_labels);
