@@ -7,7 +7,7 @@ all: build
 build: $(TARGET_EXEC)
 
 $(TARGET_EXEC): $(SOURCES)
-	$(COMPILER) $(SOURCES) -o $(TARGET_EXEC)
+	$(CC) $(SOURCES) -lm -o $(TARGET_EXEC)
 
 clean:
 	rm mlp
