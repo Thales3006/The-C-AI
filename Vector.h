@@ -17,3 +17,6 @@ void *Vector_get(Vector *self, size_t index);
 int Vector_set(Vector *self, size_t index, void* data);
 
 int Vector_push(Vector *self, void* data);
+void Vector_pop(Vector *self);
+
+void Vector_clear(Vector *self);

@@ -1,6 +1,7 @@
 #include "Vector.h"
 
 #include <errno.h>
+#include <stdio.h>
 #include <stdint.h>
 #include <string.h>
 #include <stdlib.h>
@@ -49,7 +50,7 @@ int Vector_set(Vector *self, size_t index, void* data) {
 }
 
 int Vector_push(Vector *self, void* data) {
-    if(self->length == self->capacity) {
+    if (self->length == self->capacity) {
         void *data = realloc(self->data, self->capacity * 2);
         if (!data) {
             return ENOMEM;
@@ -61,4 +62,12 @@ int Vector_push(Vector *self, void* data) {
     Vector_set(self, self->length - 1, data);
     
     return 0;
+}
+
+void Vector_pop(Vector *self) {
+    self->length -= self->element_size;
+}
+
+void Vector_clear(Vector *self) {
+    self->length = 0;
 }
