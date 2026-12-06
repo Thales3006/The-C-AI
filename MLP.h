@@ -10,13 +10,14 @@ typedef struct {
     RealFunc initialization;
     RealFunc activation;
     Vector layers; 
+    size_t input_size;
 } MLP;
 
 int MLP_construct(MLP *self, size_t input_size, size_t layers_size[], size_t n_layers_size, RealFunc initialization, RealFunc activation);
 void MLP_destruct(MLP *self);
 
-void MLP_train(Vector images, Vector labels);
-Real MLP_classify(const Image *const image);
+void MLP_train(MLP *self, Vector images, Vector labels);
+int MLP_classify(MLP *self, Vector *input);
 
 size_t MLP_get_max_length(MLP *self);
 
@@ -32,5 +33,7 @@ typedef struct {
 
 int Layer_construct(Layer *self, size_t input_size, size_t output_size, RealFunc initialization);
 void Layer_destruct(Layer *self);
+
+void Layer_process_input(Layer *self, Vector *input, Vector *output, RealFunc activation);
 
 void Layer_print(Layer *self);
