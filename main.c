@@ -1,11 +1,21 @@
 #include <stdint.h>
 
 #include <stdio.h>
+#include <math.h>
+#include <stdlib.h>
 
 #include "IDXFile.h"
 #include "Vector.h"
 #include "Image.h"
 #include "MLP.h"
+
+Real initialization(Real x) {
+    return (Real)rand() / RAND_MAX * 100;
+}
+
+Real activation(Real x) {
+    return 1 / (1 + exp(-x));
+}
 
 int main() {
     Vector train_images;
@@ -33,7 +43,7 @@ int main() {
 
     {
         MLP mlp;
-        MLP_construct(&mlp, IMAGE_SIZE * IMAGE_SIZE, 3, (size_t[]){3,4,2});
+        MLP_construct(&mlp, IMAGE_SIZE * IMAGE_SIZE, (size_t[]){3,4,2}, 3, initialization, activation);
 
         MLP_print(&mlp);
         

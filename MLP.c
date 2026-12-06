@@ -1,14 +1,15 @@
 #include "MLP.h"
 
 #include <stddef.h>
-#include <stdarg.h>
-#include <stdlib.h>
 #include <stdio.h>
 
 #include "Image.h"
 #include "Vector.h"
 
-int MLP_construct(MLP *self, size_t input_size, size_t n_layers_size, size_t layers_size[]) {
+int MLP_construct(MLP *self, size_t input_size, size_t layers_size[], size_t n_layers_size, RealFunc initialization, RealFunc activation){
+    self->initialization = initialization;
+    self->activation = activation;
+    
     int error = Vector_construct(&self->layers, NULL, 0, n_layers_size, sizeof(Layer));
     if (error) {
       return error;
@@ -16,10 +17,10 @@ int MLP_construct(MLP *self, size_t input_size, size_t n_layers_size, size_t lay
 
     for(size_t i = 0; i < n_layers_size; i++) {
         Layer layer;
-        Layer_construct(&layer, input_size, layers_size[i]);
+        Layer_construct(&layer, input_size, layers_size[i], self->initialization);
         input_size = layers_size[i];
 
-        int error = Vector_push(&self->layers, &layer);
+        error = Vector_push(&self->layers, &layer);
         if (error) {
             return error;
         }
@@ -65,7 +66,7 @@ void MLP_print(MLP *self) {
     }
 }
 
-int Layer_construct(Layer *self, size_t input_size, size_t output_size) {
+int Layer_construct(Layer *self, size_t input_size, size_t output_size, RealFunc initialization){
     self->input_size = input_size;
     self->output_size = output_size;
 
@@ -81,12 +82,12 @@ int Layer_construct(Layer *self, size_t input_size, size_t output_size) {
 
     // Populate layer
     for(size_t i = 0; i < self->output_size; i++) {
-        Real random = (Real)rand() / RAND_MAX * 100; 
-        Vector_set(&self->biases, i, &random);
+        Real value = initialization(0); 
+        Vector_set(&self->biases, i, &value);
 
         for(size_t j = 0; j < self->input_size; j++) {
-            random = (Real)rand() / RAND_MAX * 100;
-            Vector_set(&self->weights, i * self->input_size + j, &random);
+            value = initialization(0);
+            Vector_set(&self->weights, i * self->input_size + j, &value);
         }
     }
     
