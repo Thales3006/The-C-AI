@@ -70,7 +70,7 @@ int Layer_construct(Layer *self, size_t input_size, size_t output_size) {
     self->output_size = output_size;
 
     int error = 0;
-    error = Vector_construct(&self->bias, NULL, output_size, output_size, sizeof(Real));
+    error = Vector_construct(&self->biases, NULL, output_size, output_size, sizeof(Real));
     if (error) {
       return error;
     }
@@ -82,7 +82,7 @@ int Layer_construct(Layer *self, size_t input_size, size_t output_size) {
     // Populate layer
     for(size_t i = 0; i < self->output_size; i++) {
         Real random = (Real)rand() / RAND_MAX * 100; 
-        Vector_set(&self->bias, i, &random);
+        Vector_set(&self->biases, i, &random);
 
         for(size_t j = 0; j < self->input_size; j++) {
             random = (Real)rand() / RAND_MAX * 100;
@@ -94,14 +94,14 @@ int Layer_construct(Layer *self, size_t input_size, size_t output_size) {
 }
 
 void Layer_destruct(Layer *self) {
-    Vector_destruct(&self->bias);  
+    Vector_destruct(&self->biases);  
     Vector_destruct(&self->weights);  
 }
 
 void Layer_print(Layer *self) {
-    printf("Bias:\n");
+    printf("Biases:\n");
     for(size_t i = 0; i < self->output_size; i++) {
-        printf("%4.3f ", *(Real*)Vector_get(&self->bias, i));
+        printf("%4.3f ", *(Real*)Vector_get(&self->biases, i));
     }
 
     printf("\nWeights:\n");

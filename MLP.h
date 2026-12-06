@@ -24,7 +24,7 @@ typedef struct {
     size_t output_size;
 
     Vector weights;
-    Vector bias;
+    Vector biases;
 } Layer;
 
 int Layer_construct(Layer *self, size_t input_size, size_t output_size);
