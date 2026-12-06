@@ -2,5 +2,6 @@
 build/
 result/
 a.out
+mlp
 *.exe
 
