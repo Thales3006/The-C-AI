@@ -10,7 +10,7 @@
 #include "MLP.h"
 
 Real initialization(Real x) {
-    return (Real)rand() / RAND_MAX * 100;
+    return (Real)rand() / RAND_MAX * 5 - 2.5 ;
 }
 
 Real activation(Real x) {
@@ -40,16 +40,34 @@ int main() {
     uint8_t label = *(uint8_t*)Vector_get(&train_labels, index);
     printf("Label: %d\n", label);
 
+    Vector data;
+    {
+        int error = Image_to_vector(image, &data);
+        if (error) {
+            return -1;
+        }
+    }
 
     {
         MLP mlp;
-        MLP_construct(&mlp, IMAGE_SIZE * IMAGE_SIZE, (size_t[]){3,4,2}, 3, initialization, activation);
+        int error = MLP_construct(&mlp, IMAGE_SIZE * IMAGE_SIZE, (size_t[]){12, 8, 8, 10}, 3, initialization, activation);
+        if (error) {
+            return -1;
+        }
 
-        MLP_print(&mlp);
+        //MLP_print(&mlp);
+        MLP_classify(&mlp, &data);
         
         MLP_destruct(&mlp);
     }
 
+    printf("[ ");
+    for (size_t i = 0; i < data.length; i++) {
+        printf("%f ", *(float*)Vector_get(&data, i));
+    }
+    printf("]");
+
+    Vector_destruct(&data);
     Vector_destruct(&train_images);
     Vector_destruct(&train_labels);
 }
