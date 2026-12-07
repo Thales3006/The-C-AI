@@ -15,7 +15,7 @@ int MLP_construct(MLP *self, size_t input_size, size_t layers_size[], size_t n_l
 void MLP_destruct(MLP *self);
 
 void MLP_train(MLP *self, Vector images, Vector labels);
-int MLP_classify(MLP *self, Vector *input);
+int MLP_classify(MLP *self, Vector *input, Vector *output);
 
 size_t MLP_get_max_length(MLP *self);
 

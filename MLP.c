@@ -42,10 +42,10 @@ void MLP_train(MLP *self, Vector images, Vector labels) {
   
 }
 
-int MLP_classify(MLP *self, Vector *input) {
-    Vector output;
+int MLP_classify(MLP *self, Vector *input, Vector *output) {
+    Vector activations;
     {
-        int error = Vector_construct(&output, NULL, 0, MLP_get_max_length(self), sizeof(Real));
+        int error = Vector_construct(&activations, input->data, input->length, input->capacity, input->element_size);
         if (error) {
             return error;
         }
@@ -54,14 +54,16 @@ int MLP_classify(MLP *self, Vector *input) {
     
     for (size_t i = 0; i < self->layers.length; i++) {
         LayerInstance* layer = (LayerInstance*)Vector_get(&self->layers, i);
-        LayerInstance_process_input(layer, input, &output);
-        memcpy(&temp, input, sizeof(Vector));
-        memcpy(input, &output, sizeof(Vector));
-        memcpy(&output, &temp, sizeof(Vector));
-        Vector_clear(&output);
+        LayerInstance_process_input(layer, &activations, output);
+        memcpy(&temp, &activations, sizeof(Vector));
+        memcpy(&activations, output, sizeof(Vector));
+        memcpy(output, &temp, sizeof(Vector));
     }
+    memcpy(&temp, &activations, sizeof(Vector));
+    memcpy(&activations, output, sizeof(Vector));
+    memcpy(output, &temp, sizeof(Vector));
 
-    Vector_destruct(&output);
+    Vector_destruct(&activations);
 
     return 0;
 }
