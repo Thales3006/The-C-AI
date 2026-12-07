@@ -9,15 +9,15 @@
 
 #include "Vector.h"
 
-MLP MLP_construct(size_t input_size, const size_t layers_size[], size_t n_layers_size, RealFunc initialization, RealFunc activation) {
+MLP MLP_construct(size_t input_size, const Layer layers[], size_t n_layers, Real (*initialization)()) {
     MLP self;
 
     self.input_size = input_size;
-    self.layers = Vector_construct(NULL, 0, n_layers_size, sizeof(LayerInstance));
+    self.layers = Vector_construct(NULL, 0, n_layers, sizeof(LayerInstance));
 
-    for (size_t i = 0; i < n_layers_size; i++) {
-        LayerInstance layer = LayerInstance_construct(input_size, layers_size[i], initialization, activation);
-        input_size = layers_size[i];
+    for (size_t i = 0; i < n_layers; i++) {
+        LayerInstance layer = LayerInstance_construct(layers[i], input_size, initialization);
+        input_size = layers[i].size;
 
         Vector_push(&self.layers, &layer);
     }
@@ -78,23 +78,23 @@ void MLP_print(const MLP *self) {
     }
 }
 
-LayerInstance LayerInstance_construct(size_t input_size, size_t output_size, RealFunc initialization, RealFunc activation_function) {
+LayerInstance LayerInstance_construct(Layer layer, size_t input_size, Real (*initialization)()) {
     LayerInstance self;
 
     self.input_size = input_size;
-    self.output_size = output_size;
-    self.activation_function = activation_function;
-    self.biases = Vector_construct(NULL, output_size, output_size, sizeof(Real));
-    self.weights = Vector_construct(NULL, input_size * output_size, input_size * output_size, sizeof(Real));
+    self.output_size = layer.size;
+    self.activation_function = layer.activation;
+    self.biases = Vector_construct(NULL, self.output_size, self.output_size, sizeof(Real));
+    self.weights = Vector_construct(NULL, input_size * self.output_size, input_size * self.output_size, sizeof(Real));
     self.pre_activations = Vector_construct(NULL, 0, self.output_size, sizeof(Real));
     self.activations = Vector_construct(NULL, 0, self.output_size, sizeof(Real));
 
     for (size_t i = 0; i < self.output_size; i++) {
-        Real value = initialization(0); 
+        Real value = initialization(); 
         Vector_set(&self.biases, i, &value);
 
         for (size_t j = 0; j < self.input_size; j++) {
-            value = initialization(0);
+            value = initialization();
             Vector_set(&self.weights, i * self.input_size + j, &value);
         }
     }

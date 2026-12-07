@@ -4,14 +4,18 @@
 #include "Image.h"
 
 typedef float Real;
-typedef Real (*RealFunc)(Real);
 
 typedef struct {
     Vector layers; 
     size_t input_size;
 } MLP;
 
-MLP MLP_construct(size_t input_size, const size_t layers_size[], size_t n_layers_size, RealFunc initialization, RealFunc activation);
+typedef struct {
+    size_t size;
+    Real (*activation)(Real);
+} Layer;
+
+MLP MLP_construct(size_t input_size, const Layer layers[], size_t n_layers, Real (*initialization)());
 void MLP_destruct(MLP *self);
 
 void MLP_train(MLP *self, const Vector images, const Vector labels);
@@ -28,13 +32,13 @@ typedef struct {
     Vector weights;
     Vector biases;
 
-    RealFunc activation_function;
+    Real (*activation_function)(Real);
 
     Vector pre_activations;
     Vector activations;
 } LayerInstance;
 
-LayerInstance LayerInstance_construct(size_t input_size, size_t output_size, RealFunc initialization, RealFunc activation_function);
+LayerInstance LayerInstance_construct(Layer layer, size_t input_size, Real (*initialization)());
 void LayerInstance_destruct(LayerInstance *self);
 
 void LayerInstance_process_input(LayerInstance *self, const Vector *input, Vector *output);

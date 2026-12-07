@@ -9,11 +9,11 @@
 #include "Image.h"
 #include "MLP.h"
 
-Real initialization(Real x) {
+Real random_init() {
     return (Real)rand() / RAND_MAX * 5 - 2.5 ;
 }
 
-Real activation(Real x) {
+Real sigmoid(Real x) {
     return 1 / (1 + exp(-x));
 }
 
@@ -41,11 +41,32 @@ int main() {
     printf("Label: %d\n", label);
 
     Vector input = Image_to_vector(image);
-
     Vector output = Vector_construct(NULL, 0, 1, sizeof(Real));
 
     {
-        MLP mlp = MLP_construct(IMAGE_SIZE * IMAGE_SIZE, (size_t[]){12, 8, 8, 4}, 4, initialization, activation);
+        MLP mlp = MLP_construct(
+            IMAGE_SIZE * IMAGE_SIZE,
+            (Layer[]){
+                {
+                    .size = 12,
+                    .activation = sigmoid,
+                },
+                {
+                    .size = 8,
+                    .activation = sigmoid,
+                },
+                {
+                    .size = 8,
+                    .activation = sigmoid,
+                },
+                {
+                    .size = 10,
+                    .activation = sigmoid,
+                }
+            },
+            4,
+            random_init
+        );
 
         //MLP_print(&mlp);
         MLP_classify(&mlp, &input, &output);
