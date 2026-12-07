@@ -11,8 +11,8 @@ typedef struct {
   uint8_t data[IMAGE_SIZE][IMAGE_SIZE];
 } Image;
 
-uint8_t Image_get_pixel(Image *self, int x, int y);  
+uint8_t Image_get_pixel(const Image *self, int x, int y);  
 
-Vector Image_to_vector(Image *self);
+Vector Image_to_vector(const Image *self);
 
-void Image_print(Image *self);
+void Image_print(const Image *self);
