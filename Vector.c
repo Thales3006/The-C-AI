@@ -10,7 +10,6 @@ int Vector_construct(Vector *self, const void* data, size_t length, size_t capac
     if (length > capacity) {
         return EINVAL;
     }
-    
     self->length = length;
     self->capacity = capacity;
     self->element_size = element_size;
@@ -65,6 +64,9 @@ int Vector_push(Vector *self, void* data) {
 }
 
 void Vector_pop(Vector *self) {
+    if (self->length == 0) {
+        return;
+    }
     self->length -= self->element_size;
 }
 
