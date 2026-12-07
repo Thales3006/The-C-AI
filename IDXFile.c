@@ -26,7 +26,7 @@ uint8_t IDXType_size(IDXType type) {
     }
 }
 
-IDXFile *IDXFile_open(char *path) {
+IDXFile *IDXFile_open(const char *path) {
     IDXFile *idx_file = malloc(sizeof(IDXFile));
     FILE *file = fopen(path, "r");
     fseek(file, 2, SEEK_SET);

@@ -20,5 +20,5 @@ typedef struct {
     void *data;
 } IDXFile;
 
-IDXFile *IDXFile_open(char *path);
+IDXFile *IDXFile_open(const char *path);
 void IDXFile_close(IDXFile *idx_file);
