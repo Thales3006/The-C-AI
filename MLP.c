@@ -26,7 +26,6 @@ int MLP_construct(MLP *self, size_t input_size, size_t layers_size[], size_t n_l
         if (error) {
             return error;
         }
-
     }
 
     return 0;
@@ -102,11 +101,11 @@ int LayerInstance_construct(LayerInstance *self, size_t input_size, size_t outpu
     if (error) {
       return error;
     }
-    error = Vector_construct(&self->pre_activations, NULL, self->output_size, self->output_size, sizeof(Real));
+    error = Vector_construct(&self->pre_activations, NULL, 0, self->output_size, sizeof(Real));
     if (error) {
       return error;
     }
-    error = Vector_construct(&self->activations, NULL, self->output_size, self->output_size, sizeof(Real));
+    error = Vector_construct(&self->activations, NULL, 0, self->output_size, sizeof(Real));
     if (error) {
       return error;
     }
@@ -134,6 +133,10 @@ void LayerInstance_destruct(LayerInstance *self) {
 void LayerInstance_process_input(LayerInstance *self, Vector *input, Vector *output){
     assert(input->length == self->input_size);
 
+    Vector_clear(output);
+    Vector_clear(&self->pre_activations);
+    Vector_clear(&self->activations);
+
     for (size_t i = 0; i < self->output_size; i++) {
         Real sum = 0;
         for (size_t j = 0; j < self->input_size; j++) {
@@ -144,8 +147,13 @@ void LayerInstance_process_input(LayerInstance *self, Vector *input, Vector *out
         }
         Real bias = *(Real*)Vector_get(&self->biases, i);
 
-        Real result = self->activation_function(sum + bias);
-        Vector_push(output, &result);   
+        const Real z = sum + bias;
+        Vector_push(&self->pre_activations, (void*)&z);
+
+        const Real a = self->activation_function(z);
+
+        Vector_push(&self->activations, (void*)&a);
+        Vector_push(output, (void*)&a);   
     }
 }
 
