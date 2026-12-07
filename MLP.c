@@ -11,8 +11,6 @@
 
 int MLP_construct(MLP *self, size_t input_size, size_t layers_size[], size_t n_layers_size, RealFunc initialization, RealFunc activation){
     self->input_size = input_size;
-    self->initialization = initialization;
-    self->activation = activation;
     
     int error = Vector_construct(&self->layers, NULL, 0, n_layers_size, sizeof(LayerInstance));
     if (error) {
@@ -21,7 +19,7 @@ int MLP_construct(MLP *self, size_t input_size, size_t layers_size[], size_t n_l
 
     for (size_t i = 0; i < n_layers_size; i++) {
         LayerInstance layer;
-        LayerInstance_construct(&layer, input_size, layers_size[i], self->initialization);
+        LayerInstance_construct(&layer, input_size, layers_size[i], initialization, activation);
         input_size = layers_size[i];
 
         error = Vector_push(&self->layers, &layer);
@@ -57,7 +55,7 @@ int MLP_classify(MLP *self, Vector *input) {
     
     for (size_t i = 0; i < self->layers.length; i++) {
         LayerInstance* layer = (LayerInstance*)Vector_get(&self->layers, i);
-        LayerInstance_process_input(layer, input, &output, self->activation);
+        LayerInstance_process_input(layer, input, &output);
         memcpy(&temp, input, sizeof(Vector));
         memcpy(input, &output, sizeof(Vector));
         memcpy(&output, &temp, sizeof(Vector));
@@ -90,9 +88,10 @@ void MLP_print(MLP *self) {
     }
 }
 
-int LayerInstance_construct(LayerInstance *self, size_t input_size, size_t output_size, RealFunc initialization){
+int LayerInstance_construct(LayerInstance *self, size_t input_size, size_t output_size, RealFunc initialization, RealFunc activation_function){
     self->input_size = input_size;
     self->output_size = output_size;
+    self->activation_function = activation_function;
 
     int error = 0;
     error = Vector_construct(&self->biases, NULL, output_size, output_size, sizeof(Real));
@@ -100,6 +99,14 @@ int LayerInstance_construct(LayerInstance *self, size_t input_size, size_t outpu
       return error;
     }
     error = Vector_construct(&self->weights, NULL, input_size * output_size, input_size * output_size, sizeof(Real));
+    if (error) {
+      return error;
+    }
+    error = Vector_construct(&self->pre_activations, NULL, self->output_size, self->output_size, sizeof(Real));
+    if (error) {
+      return error;
+    }
+    error = Vector_construct(&self->activations, NULL, self->output_size, self->output_size, sizeof(Real));
     if (error) {
       return error;
     }
@@ -120,9 +127,11 @@ int LayerInstance_construct(LayerInstance *self, size_t input_size, size_t outpu
 void LayerInstance_destruct(LayerInstance *self) {
     Vector_destruct(&self->biases);  
     Vector_destruct(&self->weights);  
+    Vector_destruct(&self->pre_activations);  
+    Vector_destruct(&self->activations);  
 }
 
-void LayerInstance_process_input(LayerInstance *self, Vector *input, Vector *output, RealFunc activation){
+void LayerInstance_process_input(LayerInstance *self, Vector *input, Vector *output){
     assert(input->length == self->input_size);
 
     for (size_t i = 0; i < self->output_size; i++) {
@@ -135,7 +144,7 @@ void LayerInstance_process_input(LayerInstance *self, Vector *input, Vector *out
         }
         Real bias = *(Real*)Vector_get(&self->biases, i);
 
-        Real result = activation(sum + bias);
+        Real result = self->activation_function(sum + bias);
         Vector_push(output, &result);   
     }
 }

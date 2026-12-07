@@ -7,8 +7,6 @@ typedef float Real;
 typedef Real (*RealFunc)(Real);
 // R -> R
 typedef struct {
-    RealFunc initialization;
-    RealFunc activation;
     Vector layers; 
     size_t input_size;
 } MLP;
@@ -29,11 +27,16 @@ typedef struct {
 
     Vector weights;
     Vector biases;
+
+    RealFunc activation_function;
+
+    Vector pre_activations;
+    Vector activations;
 } LayerInstance;
 
-int LayerInstance_construct(LayerInstance *self, size_t input_size, size_t output_size, RealFunc initialization);
+int LayerInstance_construct(LayerInstance *self, size_t input_size, size_t output_size, RealFunc initialization, RealFunc activation_function);
 void LayerInstance_destruct(LayerInstance *self);
 
-void LayerInstance_process_input(LayerInstance *self, Vector *input, Vector *output, RealFunc activation);
+void LayerInstance_process_input(LayerInstance *self, Vector *input, Vector *output);
 
 void LayerInstance_print(LayerInstance *self);
