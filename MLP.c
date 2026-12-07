@@ -7,7 +7,6 @@
 #include <assert.h>
 #include <string.h>
 
-#include "Image.h"
 #include "Vector.h"
 
 int MLP_construct(MLP *self, size_t input_size, size_t layers_size[], size_t n_layers_size, RealFunc initialization, RealFunc activation){
@@ -15,14 +14,14 @@ int MLP_construct(MLP *self, size_t input_size, size_t layers_size[], size_t n_l
     self->initialization = initialization;
     self->activation = activation;
     
-    int error = Vector_construct(&self->layers, NULL, 0, n_layers_size, sizeof(Layer));
+    int error = Vector_construct(&self->layers, NULL, 0, n_layers_size, sizeof(LayerInstance));
     if (error) {
       return error;
     }
 
     for (size_t i = 0; i < n_layers_size; i++) {
-        Layer layer;
-        Layer_construct(&layer, input_size, layers_size[i], self->initialization);
+        LayerInstance layer;
+        LayerInstance_construct(&layer, input_size, layers_size[i], self->initialization);
         input_size = layers_size[i];
 
         error = Vector_push(&self->layers, &layer);
@@ -37,10 +36,9 @@ int MLP_construct(MLP *self, size_t input_size, size_t layers_size[], size_t n_l
 
 void MLP_destruct(MLP *self) {
     for (size_t i = 0; i < self->layers.length; i++) {
-        Layer *layer = (Layer*)Vector_get(&self->layers, i);
-        Layer_destruct(layer);
+        LayerInstance *layer = (LayerInstance*)Vector_get(&self->layers, i);
+        LayerInstance_destruct(layer);
     }
-  
 }
 
 void MLP_train(MLP *self, Vector images, Vector labels) {
@@ -58,8 +56,8 @@ int MLP_classify(MLP *self, Vector *input) {
     Vector temp;
     
     for (size_t i = 0; i < self->layers.length; i++) {
-        Layer* layer = (Layer*)Vector_get(&self->layers, i);
-        Layer_process_input(layer, input, &output, self->activation);
+        LayerInstance* layer = (LayerInstance*)Vector_get(&self->layers, i);
+        LayerInstance_process_input(layer, input, &output, self->activation);
         memcpy(&temp, input, sizeof(Vector));
         memcpy(input, &output, sizeof(Vector));
         memcpy(&output, &temp, sizeof(Vector));
@@ -74,7 +72,7 @@ int MLP_classify(MLP *self, Vector *input) {
 size_t MLP_get_max_length(MLP *self) {
     size_t max_length = 0;
     for (size_t i = 0; i < self->layers.length; i++) {
-        Layer* layer = (Layer*)Vector_get(&self->layers, i);
+        LayerInstance* layer = (LayerInstance*)Vector_get(&self->layers, i);
         if(max_length < layer->output_size) {
             max_length = layer->output_size;
         }
@@ -86,13 +84,13 @@ size_t MLP_get_max_length(MLP *self) {
 void MLP_print(MLP *self) {
     printf("MPL: =================\n");
     for (size_t i = 0; i < self->layers.length; i++) {
-        printf("Layer %d:\n", (int)i + 1);
-        Layer_print((Layer*)Vector_get(&self->layers, i));
+        printf("LayerInstance %d:\n", (int)i + 1);
+        LayerInstance_print((LayerInstance*)Vector_get(&self->layers, i));
         printf("\n");
     }
 }
 
-int Layer_construct(Layer *self, size_t input_size, size_t output_size, RealFunc initialization){
+int LayerInstance_construct(LayerInstance *self, size_t input_size, size_t output_size, RealFunc initialization){
     self->input_size = input_size;
     self->output_size = output_size;
 
@@ -119,12 +117,12 @@ int Layer_construct(Layer *self, size_t input_size, size_t output_size, RealFunc
     return 0;  
 }
 
-void Layer_destruct(Layer *self) {
+void LayerInstance_destruct(LayerInstance *self) {
     Vector_destruct(&self->biases);  
     Vector_destruct(&self->weights);  
 }
 
-void Layer_process_input(Layer *self, Vector *input, Vector *output, RealFunc activation){
+void LayerInstance_process_input(LayerInstance *self, Vector *input, Vector *output, RealFunc activation){
     assert(input->length == self->input_size);
 
     for (size_t i = 0; i < self->output_size; i++) {
@@ -142,7 +140,7 @@ void Layer_process_input(Layer *self, Vector *input, Vector *output, RealFunc ac
     }
 }
 
-void Layer_print(Layer *self) {
+void LayerInstance_print(LayerInstance *self) {
     printf("Biases:\n");
     for (size_t i = 0; i < self->output_size; i++) {
         printf("%4.3f ", *(Real*)Vector_get(&self->biases, i));

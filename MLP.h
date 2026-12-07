@@ -29,11 +29,11 @@ typedef struct {
 
     Vector weights;
     Vector biases;
-} Layer;
+} LayerInstance;
 
-int Layer_construct(Layer *self, size_t input_size, size_t output_size, RealFunc initialization);
-void Layer_destruct(Layer *self);
+int LayerInstance_construct(LayerInstance *self, size_t input_size, size_t output_size, RealFunc initialization);
+void LayerInstance_destruct(LayerInstance *self);
 
-void Layer_process_input(Layer *self, Vector *input, Vector *output, RealFunc activation);
+void LayerInstance_process_input(LayerInstance *self, Vector *input, Vector *output, RealFunc activation);
 
-void Layer_print(Layer *self);
+void LayerInstance_print(LayerInstance *self);
