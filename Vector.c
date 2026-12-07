@@ -39,7 +39,7 @@ void *Vector_get(const Vector *self, size_t index) {
     return &((uint8_t*)self->data)[index * self->element_size];
 }
 
-int Vector_set(Vector *self, size_t index, void* data) {
+int Vector_set(Vector *self, size_t index, const void* data) {
     if (index >= self->length) {
       return EINVAL;
     }
@@ -50,7 +50,7 @@ int Vector_set(Vector *self, size_t index, void* data) {
     return 0;
 }
 
-int Vector_push(Vector *self, void* data) {
+int Vector_push(Vector *self, const void* data) {
     if (self->length >= self->capacity) {
         void *data = realloc(self->data, self->capacity * 2);
         if (!data) {
