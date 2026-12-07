@@ -5,31 +5,33 @@
 #include <stdint.h>
 #include <string.h>
 #include <stdlib.h>
+#include <assert.h>
 
-int Vector_construct(Vector *self, const void* data, size_t length, size_t capacity, size_t element_size) {
-    if (length > capacity) {
-        return EINVAL;
-    }
-    self->length = length;
-    self->capacity = capacity;
-    self->element_size = element_size;
+Vector Vector_construct(const void* data, size_t length, size_t capacity, size_t element_size) {
+    assert(length <= capacity);
+
+    Vector self;
+    self.length = length;
+    self.capacity = capacity;
+    self.element_size = element_size;
     
-    self->data = malloc(capacity * element_size); 
-    if (!self->data) {
-        return ENOMEM;
+    self.data = malloc(capacity * element_size); 
+    if (!self.data) {
+        fprintf(stderr, "Fatal error: %s\n", strerror(ENOMEM));
+        exit(ENOMEM);
     }
     if(data) {
-        memcpy(self->data, data, length * element_size);
+        memcpy(self.data, data, length * element_size);
     }
 
-    return 0;
+    return self;
 }
 
 void Vector_destruct(Vector *self) {
     free(self->data);
 }
 
-void *Vector_get(Vector *self, size_t index) {
+void *Vector_get(const Vector *self, size_t index) {
     if (index >= self->length) {
       return NULL;
     }
@@ -49,7 +51,7 @@ int Vector_set(Vector *self, size_t index, void* data) {
 }
 
 int Vector_push(Vector *self, void* data) {
-    if (self->length == self->capacity) {
+    if (self->length >= self->capacity) {
         void *data = realloc(self->data, self->capacity * 2);
         if (!data) {
             return ENOMEM;

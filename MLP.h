@@ -5,13 +5,13 @@
 
 typedef float Real;
 typedef Real (*RealFunc)(Real);
-// R -> R
+
 typedef struct {
     Vector layers; 
     size_t input_size;
 } MLP;
 
-int MLP_construct(MLP *self, size_t input_size, size_t layers_size[], size_t n_layers_size, RealFunc initialization, RealFunc activation);
+MLP MLP_construct(size_t input_size, size_t layers_size[], size_t n_layers_size, RealFunc initialization, RealFunc activation);
 void MLP_destruct(MLP *self);
 
 void MLP_train(MLP *self, Vector images, Vector labels);
@@ -34,7 +34,7 @@ typedef struct {
     Vector activations;
 } LayerInstance;
 
-int LayerInstance_construct(LayerInstance *self, size_t input_size, size_t output_size, RealFunc initialization, RealFunc activation_function);
+LayerInstance LayerInstance_construct(size_t input_size, size_t output_size, RealFunc initialization, RealFunc activation_function);
 void LayerInstance_destruct(LayerInstance *self);
 
 void LayerInstance_process_input(LayerInstance *self, Vector *input, Vector *output);

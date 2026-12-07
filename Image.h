@@ -13,6 +13,6 @@ typedef struct {
 
 uint8_t Image_get_pixel(Image *self, int x, int y);  
 
-int Image_to_vector(Image *self, Vector *vector);
+Vector Image_to_vector(Image *self);
 
 void Image_print(Image *self);
