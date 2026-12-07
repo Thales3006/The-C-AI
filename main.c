@@ -40,34 +40,43 @@ int main() {
     uint8_t label = *(uint8_t*)Vector_get(&train_labels, index);
     printf("Label: %d\n", label);
 
-    Vector data;
+    Vector input;
     {
-        int error = Image_to_vector(image, &data);
+        int error = Image_to_vector(image, &input);
         if (error) {
             return -1;
+        }
+    }
+
+    Vector output;
+    {
+        int error = Vector_construct(&output, NULL, 0, 1, sizeof(Real));
+        if (error) {
+            return error;
         }
     }
 
     {
         MLP mlp;
-        int error = MLP_construct(&mlp, IMAGE_SIZE * IMAGE_SIZE, (size_t[]){12, 8, 8, 10}, 3, initialization, activation);
+        int error = MLP_construct(&mlp, IMAGE_SIZE * IMAGE_SIZE, (size_t[]){12, 8, 8, 4}, 4, initialization, activation);
         if (error) {
             return -1;
         }
 
         //MLP_print(&mlp);
-        MLP_classify(&mlp, &data);
+        MLP_classify(&mlp, &input, &output);
         
         MLP_destruct(&mlp);
     }
 
     printf("[ ");
-    for (size_t i = 0; i < data.length; i++) {
-        printf("%f ", *(float*)Vector_get(&data, i));
+    for (size_t i = 0; i < output.length; i++) {
+        printf("%f ", *(float*)Vector_get(&output, i));
     }
     printf("]");
 
-    Vector_destruct(&data);
+    Vector_destruct(&input);
+    Vector_destruct(&output);
     Vector_destruct(&train_images);
     Vector_destruct(&train_labels);
 }
