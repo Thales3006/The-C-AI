@@ -9,7 +9,7 @@
 
 #include "Vector.h"
 
-MLP MLP_construct(size_t input_size, size_t layers_size[], size_t n_layers_size, RealFunc initialization, RealFunc activation){
+MLP MLP_construct(size_t input_size, const size_t layers_size[], size_t n_layers_size, RealFunc initialization, RealFunc activation) {
     MLP self;
 
     self.input_size = input_size;
@@ -32,11 +32,12 @@ void MLP_destruct(MLP *self) {
     }
 }
 
-void MLP_train(MLP *self, Vector images, Vector labels) {
+
+void MLP_train(MLP *self, const Vector images, const Vector labels) {
   
 }
 
-int MLP_classify(MLP *self, Vector *input, Vector *output) {
+int MLP_classify(MLP *self, const Vector *input, Vector *output) {
     Vector activations = Vector_construct(input->data, input->length, input->capacity, input->element_size);
     Vector temp;
     
@@ -56,7 +57,7 @@ int MLP_classify(MLP *self, Vector *input, Vector *output) {
     return 0;
 }
 
-size_t MLP_get_max_length(MLP *self) {
+size_t MLP_get_max_length(const MLP *self) {
     size_t max_length = 0;
     for (size_t i = 0; i < self->layers.length; i++) {
         LayerInstance* layer = (LayerInstance*)Vector_get(&self->layers, i);
@@ -68,7 +69,7 @@ size_t MLP_get_max_length(MLP *self) {
     return max_length > self->input_size? max_length : self->input_size;
 }
 
-void MLP_print(MLP *self) {
+void MLP_print(const MLP *self) {
     printf("MPL: =================\n");
     for (size_t i = 0; i < self->layers.length; i++) {
         printf("LayerInstance %d:\n", (int)i + 1);
@@ -108,7 +109,7 @@ void LayerInstance_destruct(LayerInstance *self) {
     Vector_destruct(&self->activations);  
 }
 
-void LayerInstance_process_input(LayerInstance *self, Vector *input, Vector *output){
+void LayerInstance_process_input(LayerInstance *self, const Vector *input, Vector *output) {
     assert(input->length == self->input_size);
 
     Vector_clear(output);
@@ -135,7 +136,7 @@ void LayerInstance_process_input(LayerInstance *self, Vector *input, Vector *out
     }
 }
 
-void LayerInstance_print(LayerInstance *self) {
+void LayerInstance_print(const LayerInstance *self) {
     printf("Biases:\n");
     for (size_t i = 0; i < self->output_size; i++) {
         printf("%4.3f ", *(Real*)Vector_get(&self->biases, i));
