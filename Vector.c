@@ -9,6 +9,7 @@
 
 Vector Vector_construct(const void* data, size_t length, size_t capacity, size_t element_size) {
     assert(length <= capacity);
+    assert(capacity > 0);
 
     Vector self;
     self.length = length;
@@ -52,11 +53,11 @@ int Vector_set(Vector *self, size_t index, const void* data) {
 
 int Vector_push(Vector *self, const void* data) {
     if (self->length >= self->capacity) {
-        void *data = realloc(self->data, self->capacity * 2 * self->element_size);
+        void *new_data = realloc(self->data, self->capacity * 2 * self->element_size);
         if (!data) {
             return ENOMEM;
         }
-        self->data = data;
+        self->data = new_data;
         self->capacity *= 2;
     }
     self->length++;
