@@ -1,14 +1,11 @@
 #include "MLP.h"
 
-#include <errno.h>
-#include <stdint.h>
 #include <stdlib.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <assert.h>
 #include <string.h>
 
-#include "Image.h" 
 #include "Vector.h"
 #include "ActivationFunction.h"
 
