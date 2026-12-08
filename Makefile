@@ -1,5 +1,5 @@
 CC := gcc
-SOURCES := main.c IDXFile.c Image.c Vector.c MLP.c
+SOURCES := main.c IDXFile.c Image.c Vector.c MLP.c ActivationFunction.c
 TARGET_EXEC := mlp
 
 all: build

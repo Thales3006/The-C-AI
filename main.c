@@ -13,10 +13,6 @@ Real random_init() {
     return (Real)rand() / RAND_MAX * 5 - 2.5 ;
 }
 
-Real sigmoid(Real x) {
-    return 1 / (1 + exp(-x));
-}
-
 int main() {
     Vector train_images;
     {
@@ -40,39 +36,36 @@ int main() {
     uint8_t label = *(uint8_t*)Vector_get(&train_labels, index);
     printf("Label: %d\n", label);
 
-    Vector input = Image_to_vector(image);
-    Vector output = Vector_construct(NULL, 0, 1, sizeof(Real));
 
-    {
-        MLP mlp = MLP_construct(
-            IMAGE_SIZE * IMAGE_SIZE,
-            (Layer[]){
-                {
-                    .size = 12,
-                    .activation = sigmoid,
-                },
-                {
-                    .size = 8,
-                    .activation = sigmoid,
-                },
-                {
-                    .size = 8,
-                    .activation = sigmoid,
-                },
-                {
-                    .size = 10,
-                    .activation = sigmoid,
-                }
+    MLP mlp = MLP_construct(
+        IMAGE_SIZE * IMAGE_SIZE,
+        (Layer[]){
+            {
+                .size = 12,
+                .activation = Sigmoid,
             },
-            4,
-            random_init
-        );
+            {
+                .size = 8,
+                .activation = Sigmoid,
+            },
+            {
+                .size = 8,
+                .activation = Sigmoid,
+            },
+            {
+                .size = 10,
+                .activation = Sigmoid,
+            }
+        },
+        4,
+        random_init
+    );
 
-        //MLP_print(&mlp);
-        MLP_classify(&mlp, &input, &output);
-        
-        MLP_destruct(&mlp);
-    }
+    //MLP_print(&mlp);
+
+    Vector input = Image_to_vector(image);
+    Vector output = MLP_classify(&mlp, &input);
+    
 
     printf("[ ");
     for (size_t i = 0; i < output.length; i++) {
@@ -80,6 +73,7 @@ int main() {
     }
     printf("]");
 
+    MLP_destruct(&mlp);
     Vector_destruct(&input);
     Vector_destruct(&output);
     Vector_destruct(&train_images);

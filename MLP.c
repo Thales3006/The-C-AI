@@ -8,6 +8,7 @@
 #include <string.h>
 
 #include "Vector.h"
+#include "ActivationFunction.h"
 
 MLP MLP_construct(size_t input_size, const Layer layers[], size_t n_layers, Real (*initialization)()) {
     MLP self;
@@ -21,6 +22,7 @@ MLP MLP_construct(size_t input_size, const Layer layers[], size_t n_layers, Real
 
         Vector_push(&self.layers, &layer);
     }
+    self.output_size = input_size;
 
     return self;
 }
@@ -34,27 +36,31 @@ void MLP_destruct(MLP *self) {
 
 
 void MLP_train(MLP *self, const Vector images, const Vector labels) {
-  
+    
 }
 
-int MLP_classify(MLP *self, const Vector *input, Vector *output) {
-    Vector activations = Vector_construct(input->data, input->length, input->capacity, input->element_size);
+void MLP_gradient(MLP *self, const Image image, const Vector target) {
+    assert(target.length == self->output_size);
+
+    
+    
+}
+
+Vector MLP_classify(MLP *self, const Vector *input) {
+    Vector activations1 = Vector_construct(input->data, input->length, input->capacity, input->element_size);
+    Vector activations2 = Vector_construct(NULL, 0, input->capacity, input->element_size);
     Vector temp;
     
     for (size_t i = 0; i < self->layers.length; i++) {
         LayerInstance* layer = (LayerInstance*)Vector_get(&self->layers, i);
-        LayerInstance_process_input(layer, &activations, output);
-        memcpy(&temp, &activations, sizeof(Vector));
-        memcpy(&activations, output, sizeof(Vector));
-        memcpy(output, &temp, sizeof(Vector));
+        LayerInstance_process_input(layer, &activations1, &activations2);
+        memcpy(&temp, &activations1, sizeof(Vector));
+        memcpy(&activations1, &activations2, sizeof(Vector));
+        memcpy(&activations2, &temp, sizeof(Vector));
     }
-    memcpy(&temp, &activations, sizeof(Vector));
-    memcpy(&activations, output, sizeof(Vector));
-    memcpy(output, &temp, sizeof(Vector));
+    Vector_destruct(&activations2);
 
-    Vector_destruct(&activations);
-
-    return 0;
+    return activations1;
 }
 
 size_t MLP_get_max_length(const MLP *self) {
@@ -129,7 +135,7 @@ void LayerInstance_process_input(LayerInstance *self, const Vector *input, Vecto
         const Real z = sum + bias;
         Vector_push(&self->pre_activations, (void*)&z);
 
-        const Real a = self->activation_function(z);
+        const Real a = ActivationFunction_get(self->activation_function)(z);
 
         Vector_push(&self->activations, (void*)&a);
         Vector_push(output, (void*)&a);   
