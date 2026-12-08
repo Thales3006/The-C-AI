@@ -13,6 +13,8 @@
 #include "ActivationFunction.h"
 
 MLP MLP_construct(size_t input_size, const Layer layers[], size_t n_layers, Real step, Real (*initialization)()) {
+    assert(n_layers > 0);
+    
     MLP self;
 
     self.input_size = input_size;
