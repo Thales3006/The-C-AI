@@ -39,64 +39,33 @@ void MLP_destruct(MLP *self) {
 }
 
 
-void MLP_train(MLP *self, const Vector images, const Vector labels) {
-    Vector input = Image_to_vector((Image*)Vector_get(&images, 0));
+void MLP_train(MLP *self, const Vector inputs, const Vector targets) {
+    assert(self->input_size == inputs.element_size / sizeof(Real));
+    assert(self->output_size == targets.element_size / sizeof(Real));
+    assert(inputs.length == targets.length);
 
-    Real *data;
-    switch (*(uint8_t*)Vector_get(&labels, 0)) {
-        case 0:
-            data = (Real[]){ 1, 0, 0, 0, 0, 0, 0, 0, 0, 0};
-            break;
-        case 1:
-            data = (Real[]){ 0, 1, 0, 0, 0, 0, 0, 0, 0, 0};
-            break;
-        case 2:
-            data = (Real[]){ 0, 0, 1, 0, 0, 0, 0, 0, 0, 0};
-            break;
-        case 3:
-            data = (Real[]){ 0, 0, 0, 1, 0, 0, 0, 0, 0, 0};
-            break;
-        case 4:
-            data = (Real[]){ 0, 0, 0, 0, 1, 0, 0, 0, 0, 0};
-            break;
-        case 5:
-            data = (Real[]){ 0, 0, 0, 0, 0, 1, 0, 0, 0, 0};
-            break;
-        case 6:
-            data = (Real[]){ 0, 0, 0, 0, 0, 0, 1, 0, 0, 0};
-            break;
-        case 7:
-            data = (Real[]){ 0, 0, 0, 0, 0, 0, 0, 1, 0, 0};
-            break;
-        case 8:
-            data = (Real[]){ 0, 0, 0, 0, 0, 0, 0, 0, 1, 0};
-            break;
-        case 9:
-            data = (Real[]){ 0, 0, 0, 0, 0, 0, 0, 0, 0, 1};
-            break;
-        default:
-            data = (Real[]){ 1, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+    Real loss = 0;
+    for(size_t i = 0; i < inputs.length; i++) {
+        const Real *input = Vector_get(&inputs, i);
+        const Real *target = Vector_get(&targets, i);
+
+        const Real individual_loss = MLP_apply_gradient(self, input, target);
+        loss += individual_loss / inputs.length;
     }
-    Vector target = Vector_construct(data, 10, 10, sizeof(Real));
-
-    MLP_apply_gradient(self, input, target);
-
-    Vector_destruct(&input);
-    Vector_destruct(&target);
+    printf("Epoch loss: %f\n", loss);
 }
 
-void MLP_apply_gradient(MLP *self, const Vector input, const Vector target) {
-    assert(target.length == self->output_size);
+Real individual_loss(const MLP *self, const Real *output, const Real* target) {
+    Real sum = 0;
+    for (size_t i = 0; i < self->output_size; i++) {
+        sum += (output[i] - target[i]) * (output[i] - target[i]);
+    }
+    return sum;
+}
 
-    Vector output = MLP_classify(self, input);
-    Vector_destruct(&output);
-    // Loss funtion
-    // Real sum = 0;
-    // for (size_t i = 0; i < self->output_size; i++) {
-    //     Real local_loss = (*(Real*)Vector_get(&output, i) - *(Real*)Vector_get(&target, i));
-    //     sum += local_loss * local_loss;
-    // }
-
+Real MLP_apply_gradient(MLP *self, const Real *input, const Real *target) {
+    Real output[self->output_size];
+    MLP_classify_raw(self, input, output);
     LayerInstance *previous_layer;
     for (size_t l = self->layers.length; l-- > 0; ) {
         LayerInstance *layer = (LayerInstance*)Vector_get(&self->layers, l);
@@ -108,7 +77,7 @@ void MLP_apply_gradient(MLP *self, const Vector input, const Vector target) {
             Real local_gradient;
             if (l == self->layers.length - 1) {
                 Real a = *(Real*)Vector_get(&layer->activations, j);
-                Real t = *(Real*)Vector_get(&target, j);
+                Real t = target[j];
                 local_gradient = 2 * (a - t) * derivative(z);
             } else {
                 Real gradient_sum = 0;
@@ -132,7 +101,7 @@ void MLP_apply_gradient(MLP *self, const Vector input, const Vector target) {
             for (size_t k = 0; k < layer->input_size; k++) {
                 Real a;
                 if (l == 0) {
-                    a = *(Real*)Vector_get(&input, k);
+                    a = input[k];
                 } else {
                     a = *(Real*)Vector_get(&previous_layer->activations, k);
                 }
@@ -148,23 +117,32 @@ void MLP_apply_gradient(MLP *self, const Vector input, const Vector target) {
         }
         previous_layer = layer;
     }
+    return individual_loss(self, output, target);
 }
 
-Vector MLP_classify(MLP *self, const Vector input) {
-    Vector activations1 = Vector_construct(input.data, input.length, input.capacity, input.element_size);
-    Vector activations2 = Vector_construct(NULL, 0, input.capacity, input.element_size);
-    Vector temp;
+size_t odd(size_t x) {
+    return x & 0x01; 
+}
+
+void MLP_classify_raw(MLP *self, const Real *input, Real *output) {
+    const size_t length = MLP_get_max_length(self); 
+    Real activations [length * 2];
+    memcpy(activations, input, self->input_size * sizeof(Real));
     
     for (size_t i = 0; i < self->layers.length; i++) {
         LayerInstance* layer = (LayerInstance*)Vector_get(&self->layers, i);
-        LayerInstance_process_input(layer, activations1, &activations2);
-        memcpy(&temp, &activations1, sizeof(Vector));
-        memcpy(&activations1, &activations2, sizeof(Vector));
-        memcpy(&activations2, &temp, sizeof(Vector));
+        LayerInstance_process_input(layer, activations + length * odd(i), activations + length * !odd(i));
     }
-    Vector_destruct(&activations2);
+    memcpy(output, activations + length * !odd(self->layers.length - 1), self->output_size * sizeof(Real));
+}
 
-    return activations1;
+Vector MLP_classify(MLP *self, const Vector input) {
+    assert(input.length == self->input_size);
+    assert(input.element_size == sizeof(Real));
+    
+    Vector output = Vector_construct(NULL, self->output_size, self->output_size, sizeof(Real));
+    MLP_classify_raw(self, input.data, output.data);
+    return output;
 }
 
 size_t MLP_get_max_length(const MLP *self) {
@@ -221,10 +199,7 @@ void LayerInstance_destruct(LayerInstance *self) {
     Vector_destruct(&self->local_gradients);  
 }
 
-void LayerInstance_process_input(LayerInstance *self, const Vector input, Vector *output) {
-    assert(input.length == self->input_size);
-
-    Vector_clear(output);
+void LayerInstance_process_input(LayerInstance *self, const Real *input, Real *output) {
     Vector_clear(&self->pre_activations);
     Vector_clear(&self->activations);
 
@@ -232,7 +207,7 @@ void LayerInstance_process_input(LayerInstance *self, const Vector input, Vector
         Real sum = 0;
         for (size_t j = 0; j < self->input_size; j++) {
             Real weight = *(Real*)Vector_get(&self->weights, i * self->input_size + j);
-            Real input_value = *(Real*)Vector_get(&input, j);            
+            Real input_value = input[j];            
 
             sum += weight * input_value;
         }
@@ -244,7 +219,7 @@ void LayerInstance_process_input(LayerInstance *self, const Vector input, Vector
         const Real a = ActivationFunction_get(self->activation_function)(z);
 
         Vector_push(&self->activations, (void*)&a);
-        Vector_push(output, (void*)&a);   
+        output[i] = a;
     }
 }
 

@@ -19,10 +19,12 @@ typedef struct {
 MLP MLP_construct(size_t input_size, const Layer layers[], size_t n_layers, Real step, Real (*initialization)());
 void MLP_destruct(MLP *self);
 
-void MLP_train(MLP *self, const Vector images, const Vector labels);
+void MLP_train(MLP *self, const Vector inputs, const Vector targets);
 Vector MLP_classify(MLP *self, const Vector input);
+void MLP_classify_raw(MLP *self, const Real *input, Real *output);
 
-void MLP_apply_gradient(MLP *self, const Vector input, const Vector target);
+Real individual_loss(const MLP *self, const Real *output, const Real* target);
+Real MLP_apply_gradient(MLP *self, const Real *input, const Real *target);
 
 size_t MLP_get_max_length(const MLP *self);
 
@@ -45,6 +47,6 @@ typedef struct {
 LayerInstance LayerInstance_construct(Layer layer, size_t input_size, Real (*initialization)());
 void LayerInstance_destruct(LayerInstance *self);
 
-void LayerInstance_process_input(LayerInstance *self, const Vector input, Vector *output);
+void LayerInstance_process_input(LayerInstance *self, const Real *input, Real *output);
 
 void LayerInstance_print(const LayerInstance *self);

@@ -23,15 +23,23 @@ uint8_t IDXType_size(IDXType type) {
             return 4;
         case IDX_double:
             return 8;
+        default:
+            return 0;
     }
 }
 
 IDXFile *IDXFile_open(const char *path) {
-    IDXFile *idx_file = malloc(sizeof(IDXFile));
     FILE *file = fopen(path, "r");
+    if (!file) {
+        return NULL;
+    }
+    IDXFile *idx_file = malloc(sizeof(IDXFile));
+
     fseek(file, 2, SEEK_SET);
 
-    fread(&idx_file->type, sizeof(uint8_t), 1, file);
+    uint8_t type;
+    fread(&type, sizeof(uint8_t), 1, file);
+    idx_file->type = type;
     fread(&idx_file->dimension_size, sizeof(uint8_t), 1, file);
 
     idx_file->dimensions = malloc(sizeof(uint32_t) * idx_file->dimension_size);
@@ -58,5 +66,6 @@ void IDXFile_close(IDXFile *idx_file) {
     if (idx_file->data) {
         free(idx_file->data);
     }
+    free(idx_file->dimensions);
     free(idx_file);
 }
