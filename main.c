@@ -58,7 +58,7 @@ int main() {
             }
         },
         4,
-        0.01,
+        0.1,
         random_init
     );
 
@@ -69,7 +69,7 @@ int main() {
     Vector output = MLP_classify(&mlp, input);
 
 
-    MLP_train(&mlp, train_images, train_images);
+    MLP_train(&mlp, train_images, train_labels);
     
     MLP_print(&mlp);
 

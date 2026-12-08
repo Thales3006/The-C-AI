@@ -35,6 +35,7 @@ void MLP_destruct(MLP *self) {
         LayerInstance *layer = (LayerInstance*)Vector_get(&self->layers, i);
         LayerInstance_destruct(layer);
     }
+    Vector_destruct(&self->layers);
 }
 
 
@@ -97,7 +98,7 @@ void MLP_apply_gradient(MLP *self, const Vector input, const Vector target) {
     // }
 
     LayerInstance *previous_layer;
-    for (size_t l = self->layers.length - 1; l > 0; l--) {
+    for (size_t l = self->layers.length; l-- > 0; ) {
         LayerInstance *layer = (LayerInstance*)Vector_get(&self->layers, l);
 
         for (size_t j = 0; j < layer->output_size; j++) {
@@ -112,7 +113,7 @@ void MLP_apply_gradient(MLP *self, const Vector input, const Vector target) {
             } else {
                 Real gradient_sum = 0;
                 for (size_t k = 0; k < previous_layer->output_size; k++) {
-                    Real previous_gradient = *(Real*)Vector_get(&previous_layer->local_gradients, j);
+                    Real previous_gradient = *(Real*)Vector_get(&previous_layer->local_gradients, k);
                     Real previous_weight = *(Real*)Vector_get(&previous_layer->weights, k * previous_layer->input_size + j);
                     gradient_sum += previous_gradient * previous_weight;
                 }
@@ -123,7 +124,7 @@ void MLP_apply_gradient(MLP *self, const Vector input, const Vector target) {
         previous_layer = layer;
     }
 
-    for (size_t l = self->layers.length - 1; l > 0; l--) {
+    for (size_t l = 0; l < self->layers.length; l++) {
         LayerInstance *layer = (LayerInstance*)Vector_get(&self->layers, l);
 
         for (size_t j = 0; j < layer->output_size; j++) {
@@ -137,20 +138,16 @@ void MLP_apply_gradient(MLP *self, const Vector input, const Vector target) {
                 }
 
                 Real new_weight = *(Real*)Vector_get(&layer->weights, j * layer->input_size + k);
-                new_weight += (gradient * a) * self->step;
+                new_weight -= (gradient * a) * self->step;
 
-                Vector_set(&layer->weights, j * previous_layer->input_size + k, (void*)&new_weight);
+                Vector_set(&layer->weights, j * layer->input_size + k, (void*)&new_weight);
             }
             Real new_bias = *(Real*)Vector_get(&layer->biases, j);
-            new_bias += gradient * self->step;
+            new_bias -= gradient * self->step;
             Vector_set(&layer->biases, j, (void*)&new_bias);
         }
         previous_layer = layer;
     }
-
-    
-
-
 }
 
 Vector MLP_classify(MLP *self, const Vector input) {
@@ -221,6 +218,7 @@ void LayerInstance_destruct(LayerInstance *self) {
     Vector_destruct(&self->weights);  
     Vector_destruct(&self->pre_activations);  
     Vector_destruct(&self->activations);  
+    Vector_destruct(&self->local_gradients);  
 }
 
 void LayerInstance_process_input(LayerInstance *self, const Vector input, Vector *output) {

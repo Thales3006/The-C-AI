@@ -55,7 +55,7 @@ IDXFile *IDXFile_open(const char *path) {
 }
 
 void IDXFile_close(IDXFile *idx_file) {
-    if (!idx_file->data) {
+    if (idx_file->data) {
         free(idx_file->data);
     }
     free(idx_file);
