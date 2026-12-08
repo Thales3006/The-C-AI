@@ -136,7 +136,7 @@ void MLP_apply_gradient(MLP *self, const Vector input, const Vector target) {
                     a = *(Real*)Vector_get(&previous_layer->activations, k);
                 }
 
-                Real new_weight = *(Real*)Vector_get(&layer->weights, j * previous_layer->input_size + k);
+                Real new_weight = *(Real*)Vector_get(&layer->weights, j * layer->input_size + k);
                 new_weight += (gradient * a) * self->step;
 
                 Vector_set(&layer->weights, j * previous_layer->input_size + k, (void*)&new_weight);
