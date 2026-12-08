@@ -120,7 +120,7 @@ Real MLP_apply_gradient(MLP *self, const Real *input, const Real *target) {
     return individual_loss(self, output, target);
 }
 
-size_t odd(size_t x) {
+static inline size_t odd(size_t x) {
     return x & 0x01; 
 }
 
