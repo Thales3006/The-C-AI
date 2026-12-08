@@ -2,7 +2,7 @@
 
 Real (*ActivationFunction_get(ActivationFunction self))(Real) {
   switch (self) {
-      Sigmoid:
+      case Sigmoid:
           return sigmoid;
       default:
           return sigmoid;
@@ -11,7 +11,7 @@ Real (*ActivationFunction_get(ActivationFunction self))(Real) {
 
 Real (*ActivationFunctionDerivative_get(ActivationFunction self))(Real) {
   switch (self) {
-      Sigmoid:
+      case Sigmoid:
           return sigmoid_derivative;
       default:
           return sigmoid_derivative;
