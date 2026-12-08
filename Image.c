@@ -24,9 +24,9 @@ void Image_print(const Image *self) {
         for (size_t j = 0; j < IMAGE_SIZE; j++) {
             Real pixel = Image_get_pixel(self, i, j);
             if (pixel) {
-            printf("%03d ", (uint8_t)(pixel * 100));
+            printf("%02d ", (uint8_t)(pixel * 100) % 100);
             } else {
-                printf("    ");
+                printf("   ");
             }
         }
         printf("\n");
