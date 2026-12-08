@@ -22,7 +22,12 @@ Vector Image_to_vector(const Image *self) {
 void Image_print(const Image *self) {
     for (size_t i = 0; i < IMAGE_SIZE; i++) {
         for (size_t j = 0; j < IMAGE_SIZE; j++) {
-            printf("%3.0f", Image_get_pixel(self, i, j));
+            Real pixel = Image_get_pixel(self, i, j);
+            if (pixel) {
+            printf("%03d ", (uint8_t)(pixel * 100));
+            } else {
+                printf("    ");
+            }
         }
         printf("\n");
     }
