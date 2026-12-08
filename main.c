@@ -28,7 +28,7 @@ int main() {
         IDXFile_close(file);
     }
 
-    const int32_t index = 245;
+    const int32_t index = 0;
 
     Image *image = (Image*)Vector_get(&train_images, index);
     Image_print(image);
@@ -41,7 +41,7 @@ int main() {
         IMAGE_SIZE * IMAGE_SIZE,
         (Layer[]){
             {
-                .size = 12,
+                .size = 4,
                 .activation = Sigmoid,
             },
             {
@@ -58,14 +58,20 @@ int main() {
             }
         },
         4,
+        0.01,
         random_init
     );
 
-    //MLP_print(&mlp);
+    MLP_print(&mlp);
+
 
     Vector input = Image_to_vector(image);
-    Vector output = MLP_classify(&mlp, &input);
+    Vector output = MLP_classify(&mlp, input);
+
+
+    MLP_train(&mlp, train_images, train_images);
     
+    MLP_print(&mlp);
 
     printf("[ ");
     for (size_t i = 0; i < output.length; i++) {
