@@ -9,6 +9,7 @@ typedef struct {
     size_t input_size;
     size_t output_size;
     Real step;
+    size_t epochs;
 } MLP;
 
 typedef struct {
@@ -16,14 +17,14 @@ typedef struct {
     ActivationFunction activation;
 } Layer;
 
-MLP MLP_construct(size_t input_size, const Layer layers[], size_t n_layers, Real step, Real (*initialization)());
+MLP MLP_construct(size_t input_size, const Layer layers[], size_t n_layers, size_t epochs, Real step, Real (*initialization)());
 void MLP_destruct(MLP *self);
 
 void MLP_train(MLP *self, const Vector inputs, const Vector targets);
 Vector MLP_classify(MLP *self, const Vector input);
 void MLP_classify_raw(MLP *self, const Real *input, Real *output);
 
-Real individual_loss(const MLP *self, const Real *output, const Real* target);
+Real MLP_individual_loss(const MLP *self, const Real *output, const Real* target);
 Real MLP_apply_gradient(MLP *self, const Real *input, const Real *target);
 
 size_t MLP_get_max_length(const MLP *self);

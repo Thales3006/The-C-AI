@@ -9,12 +9,13 @@
 #include "Vector.h"
 #include "ActivationFunction.h"
 
-MLP MLP_construct(size_t input_size, const Layer layers[], size_t n_layers, Real step, Real (*initialization)()) {
+MLP MLP_construct(size_t input_size, const Layer layers[], size_t n_layers, size_t epochs, Real step, Real (*initialization)()) {
     assert(n_layers > 0);
     
     MLP self;
 
     self.input_size = input_size;
+    self.epochs = epochs;
     self.step = step;
     self.layers = Vector_construct(NULL, 0, n_layers, sizeof(LayerInstance));
 
@@ -44,17 +45,19 @@ void MLP_train(MLP *self, const Vector inputs, const Vector targets) {
     assert(inputs.length == targets.length);
 
     Real loss = 0;
-    for(size_t i = 0; i < inputs.length; i++) {
-        const Real *input = Vector_get(&inputs, i);
-        const Real *target = Vector_get(&targets, i);
+    for(size_t epoch = 0; epoch < self->epochs; epoch++) {
+        for(size_t i = 0; i < inputs.length; i++) {
+            const Real *input = Vector_get(&inputs, i);
+            const Real *target = Vector_get(&targets, i);
 
-        const Real individual_loss = MLP_apply_gradient(self, input, target);
-        loss += individual_loss / inputs.length;
+            const Real individual_loss = MLP_apply_gradient(self, input, target);
+            loss = individual_loss / inputs.length;
+        }
+        printf("Epoch %lu loss: %f\n", epoch, loss);
     }
-    printf("Epoch loss: %f\n", loss);
 }
 
-Real individual_loss(const MLP *self, const Real *output, const Real* target) {
+Real MLP_individual_loss(const MLP *self, const Real *output, const Real* target) {
     Real sum = 0;
     for (size_t i = 0; i < self->output_size; i++) {
         sum += (output[i] - target[i]) * (output[i] - target[i]);
@@ -116,7 +119,7 @@ Real MLP_apply_gradient(MLP *self, const Real *input, const Real *target) {
         }
         previous_layer = layer;
     }
-    return individual_loss(self, output, target);
+    return MLP_individual_loss(self, output, target);
 }
 
 static inline size_t odd(size_t x) {

@@ -77,6 +77,7 @@ int main() {
             }
         },
         4,
+        3,
         0.1,
         random_init
     );
