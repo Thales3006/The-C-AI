@@ -29,7 +29,7 @@ uint8_t IDXType_size(IDXType type) {
 }
 
 IDXFile *IDXFile_open(const char *path) {
-    FILE *file = fopen(path, "r");
+    FILE *file = fopen(path, "rb");
     if (!file) {
         return NULL;
     }
