@@ -86,7 +86,7 @@ int main() {
 
 
     {
-        const int32_t index = 13;
+        const int32_t index = 0;
 
         Image *image = (Image*)Vector_get(&train_images, index);
         Image_print(image);
@@ -101,6 +101,7 @@ int main() {
 
         Vector input = Image_to_vector(image);
         Vector output = MLP_classify(&mlp, input);
+        printf("       ");
         printf("[ ");
         for (size_t i = 0; i < output.length; i++) {
             printf("%f ", *(Real*)Vector_get(&output, i));
