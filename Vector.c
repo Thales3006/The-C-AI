@@ -54,7 +54,7 @@ int Vector_set(Vector *self, size_t index, const void* data) {
 int Vector_push(Vector *self, const void* data) {
     if (self->length >= self->capacity) {
         void *new_data = realloc(self->data, self->capacity * 2 * self->element_size);
-        if (!data) {
+        if (!new_data) {
             return ENOMEM;
         }
         self->data = new_data;
