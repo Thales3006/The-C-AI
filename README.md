@@ -24,7 +24,14 @@ structured data.
 
 ## How to run
 
-Requires `gcc` and `make`. The dataset is already in the `mnist/` folder.
+For normal use you can run via [nix](https://nixos.org) with flakes enabled.
+
+```sh
+nix run github:Thales3006/The-C-AI
+```
+
+For development, it requires `gcc` and `make`
+(all provided in `nix develop`):
 
 ```sh
 make
